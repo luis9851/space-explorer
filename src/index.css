@@ -1,0 +1,16 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  /*background-image: url('/space-explorer/public/textures/stars_milky_way.jpg');*/
+  background-color: #000;
+  
+  color: #000;
+  font-family: 'Arial', sans-serif;
+  /* Más adelante podemos agregar una fuente de Google Fonts */
+  overflow: hidden;
+  /* Para que los planetas no generen scroll */
+}

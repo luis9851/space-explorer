@@ -1,0 +1,727 @@
+/* =========================================
+   1. LAYOUT PRINCIPAL
+   ========================================= */
+.app-container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  /* Un gradiente sutil para el fondo espacial */
+  /*background: radial-gradient(circle at center, #1a1a24 0%, #000000 100%);*/
+  background-image: url('/textures/stars_milky_way.jpg');
+  background-size: cover;
+  /* Asegura que la imagen cubra toda la pantalla */
+  background-position: center;
+  /* Centra la Vía Láctea */
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+/* =========================================
+   2. BARRA LATERAL (SIDEBAR)
+   ========================================= */
+.sidebar {
+  width: 250px;
+  padding: 0 3rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  z-index: 10;
+}
+
+.sidebar ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.sidebar button {
+  background: none;
+  border: none;
+  color: #555;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: color 0.3s ease;
+  letter-spacing: 2px;
+}
+
+/* Estado activo y hover de los botones */
+.sidebar button.active,
+.sidebar button:hover {
+  color: #fff;
+}
+
+.planet-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 10px currentColor;
+  /* Un pequeño brillo */
+}
+
+/* =========================================
+   NAVEGACIÓN SUPERIOR (PREV / NEXT)
+   ========================================= */
+.top-nav {
+  position: absolute;
+  top: 2rem;
+  left: 0;
+  width: 100%;
+  padding: 0 4rem;
+  display: flex;
+  justify-content: space-between;
+  z-index: 20;
+  pointer-events: none;
+  /* Permite hacer clic en el espacio vacío a través del div */
+}
+
+.nav-btn {
+  pointer-events: auto;
+  /* Reactiva los clics solo para los botones */
+  background: none;
+  border: none;
+  color: #888;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  letter-spacing: 2px;
+  font-size: 0.7rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+  color: #fff;
+  transform: scale(1.05);
+  /* Pequeño zoom al pasar el ratón */
+}
+
+/* =========================================
+   MINI PLANETAS (Navegación Superior)
+   ========================================= */
+
+.mini-planet {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /*
+  background-size: 200% 100%; 
+  background-position: center;
+  box-shadow: inset -5px -5px 15px rgba(0,0,0,0.9);
+  */
+}
+
+.mini-planet-texture {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-size: 200% 100%;
+  background-position: center;
+  background-repeat: repeat-x;
+
+  /* Reutilizamos la animación de textura y la inclinación */
+  transform: rotateZ(var(--planet-tilt));
+  animation: spinTexture var(--rotation-speed) linear infinite var(--rotation-direction);
+  z-index: 1;
+}
+
+.mini-planet-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ring-size, 140px);
+  height: var(--ring-size, 140px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateZ(var(--planet-tilt)) rotateX(var(--ring-tilt));
+  pointer-events: none;
+}
+
+.mini-planet-ring.back {
+  z-index: 0;
+  /* Capa trasera */
+}
+
+.mini-planet-ring.front {
+  z-index: 3;
+  /* Capa delantera */
+  /* Corta la imagen a la mitad para dar la ilusión 3D */
+  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+}
+
+/* El pseudo-elemento es el que dibujamos y hacemos girar */
+.mini-planet-ring::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  border: 3px solid var(--ring-color);
+  opacity: 0.7;
+  box-shadow: 0 0 5px var(--ring-color), inset 0 0 5px var(--ring-color);
+}
+
+/* .mini-planet-ring.textured {
+  border: none;
+  box-shadow: none;
+  opacity: 1;
+  background-size: 100% 100%; 
+  background-position: center;
+  background-repeat: no-repeat;
+} */
+
+.mini-planet-ring.textured::before {
+  border: none;
+  box-shadow: none;
+  opacity: 1;
+  background-image: var(--ring-texture);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.mini-planet-shadow {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.4);
+  box-shadow: inset -8px -8px 15px rgba(0, 0, 0, 0.9);
+  z-index: 2;
+}
+
+/* =========================================
+   3. CONTENEDOR PRINCIPAL DEL PLANETA
+   ========================================= */
+.planet-display {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4rem 2rem;
+  position: relative;
+}
+
+.header-info,
+.bottom-info {
+  text-align: center;
+  z-index: 10;
+  /* Aplicamos la animación suave con una curva cúbica para que se sienta orgánica */
+  animation: textFadeInScale 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.subtitle {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  color: #888;
+  margin-bottom: 1rem;
+}
+
+.tagline {
+  font-size: 0.6rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.bottom-info h1 {
+  font-size: 5rem;
+  letter-spacing: 15px;
+  margin-bottom: 1.5rem;
+  font-weight: 300;
+  text-transform: uppercase;
+}
+
+.bottom-info .description {
+  max-width: 500px;
+  margin: 0 auto 2.5rem auto;
+  line-height: 1.8;
+  color: #000000;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+
+.read-more {
+  background: transparent;
+  border-radius: 200px;
+  border: 1px solid #000000;
+  color: #fff;
+  padding: 1rem 2.5rem;
+  cursor: pointer;
+  letter-spacing: 3px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.read-more:hover {
+  background: #fff;
+  color: #000;
+}
+
+@keyframes textFadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+
+
+/* =========================================
+   4. LA ESFERA DEL PLANETA (El Truco Visual)
+   ========================================= */
+.planet-container {
+  position: absolute;
+  bottom: -45%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 1;
+}
+
+@keyframes planetGrowIn {
+  0% {
+    transform: scale(0.3) translateY(50%);
+    /* Empieza pequeño y un poco más abajo */
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+    /* Termina en su tamaño y posición normal */
+    opacity: 1;
+  }
+}
+
+.planet-sphere {
+  width: var(--planet-size, 1000px);
+  height: var(--planet-size, 1000px);
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /*animation: planetGrowIn 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;*/
+  /*transition: background-color 1s ease;*/
+}
+
+/* =========================================
+   ANIMACIONES DE TRAYECTORIA DINÁMICAS
+   ========================================= */
+
+/* Animación por defecto (cuando haces clic en el menú lateral) */
+.planet-sphere.center {
+  animation: flyFromCenter 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* El nuevo planeta viene volando desde la esquina superior IZQUIERDA */
+.planet-sphere.left {
+  animation: flyFromLeft 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* El nuevo planeta viene volando desde la esquina superior DERECHA */
+.planet-sphere.right {
+  animation: flyFromRight 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* Los Keyframes con coordenadas relativas a la pantalla (vw / vh) */
+@keyframes flyFromCenter {
+  0% {
+    transform: scale(0.3) translateY(50%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes flyFromLeft {
+  0% {
+    /* Empieza pequeño y posicionado 40% a la izquierda y 50% hacia arriba */
+    transform: scale(0.1) translate(-40vw, -50vh);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1) translate(0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes flyFromRight {
+  0% {
+    /* Empieza pequeño y posicionado 40% a la derecha y 50% hacia arriba */
+    transform: scale(0.1) translate(40vw, -50vh);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1) translate(0, 0);
+    opacity: 1;
+  }
+}
+
+/* La textura que gira. Puedes reemplazar esto luego por una imagen real */
+.planet-texture {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-size: 200% 100%;
+  background-position: 0% center;
+  background-repeat: repeat-x;
+
+  /* Aplicamos la inclinación al contenedor de la textura */
+  transform: rotateZ(var(--planet-tilt));
+
+  /* Un ligero sombreado interno ayuda a disimular la falta de distorsión UV en los bordes */
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+
+  animation: spinTexture var(--rotation-speed) linear infinite var(--rotation-direction);
+  transition: background-image 1s ease-in-out, transform 1s ease-in-out;
+  z-index: 1;
+}
+
+/* En lugar de rotar el contenedor en 2D, desplazamos la textura simulando 3D */
+@keyframes spinTexture {
+  0% {
+    background-position: 0% center;
+  }
+
+  100% {
+    background-position: -200% center;
+  }
+}
+
+/* La sombra se mantiene estática para simular luz fija */
+.planet-shadow {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-image: radial-gradient(circle at 50% 5%,
+      rgba(255, 255, 255, 0.4) 0%,
+      transparent 40%,
+      rgba(0, 0, 0, 0.8) 80%);
+  z-index: 2;
+  /* Sombra baja a nivel 2 para no tapar el anillo frontal */
+  transition: box-shadow 1s ease;
+}
+
+@keyframes spinPlanet {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   5. SISTEMA ORBITAL (Nodos Pivote)
+   ========================================= */
+
+/* El pivote central. Se inclina usando la variable --tilt */
+.moon-pivot {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  transform: rotateZ(var(--tilt));
+}
+
+/* El contenedor de la luna que orbita */
+.moon-container {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: orbit var(--speed) linear infinite;
+}
+
+/* 
+  Magia de CSS: 
+  El primer rotate(0 a 360deg) hace el círculo.
+  El translateX empuja la luna a su distancia de órbita.
+  El segundo rotate(0 a -360deg) invierte la rotación inicial para que el texto nunca quede de cabeza.
+*/
+@keyframes orbit {
+  0% {
+    transform: rotate(0deg) translateX(var(--distance)) rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg) translateX(var(--distance)) rotate(-360deg);
+  }
+}
+
+.moon {
+  position: absolute;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* Centrar el texto exacto en el punto de la órbita */
+  transform: translate(-50%, -50%);
+}
+
+.moon::before {
+  content: '';
+  width: var(--size);
+  height: var(--size);
+  background-color: #aaa;
+  border-radius: 50%;
+
+  /* Sombra 3D mucho más pronunciada para dar volumen al nuevo tamaño gigante */
+  box-shadow: inset -15px -15px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(255, 255, 255, 0.2);
+
+  background-image: var(--moon-texture);
+
+  /* MAGIA DE ROTACIÓN: Estiramos la textura y la preparamos para desplazarse */
+  background-size: 200% 100%;
+  background-position: 0% center;
+  background-repeat: repeat-x;
+
+  /* Reutilizamos el keyframe de los planetas para hacer girar la superficie de la luna */
+  animation: spinTexture 20s linear infinite;
+}
+
+/* =========================================
+   6. ANILLOS PLANETARIOS
+   ========================================= */
+.planet-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ring-size, 1350px);
+  height: var(--ring-size, 1350px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateZ(var(--planet-tilt)) rotateX(var(--ring-tilt));
+  pointer-events: none;
+}
+
+.planet-ring.back {
+  z-index: 0;
+}
+
+.planet-ring.front {
+  z-index: 3;
+  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+}
+
+.planet-ring::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  border: 35px solid var(--ring-color);
+  opacity: 0.6;
+  box-shadow: 0 0 30px var(--ring-color), inset 0 0 30px var(--ring-color);
+}
+
+/* .planet-ring.textured {
+  border: none;
+  box-shadow: none;
+  opacity: 1;
+  background-size: 100% 100%; 
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+} */
+
+.planet-ring.textured::before {
+  border: none;
+  box-shadow: none;
+  opacity: 1;
+  background-image: var(--ring-texture);
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+}
+
+
+/* =========================================
+   EFECTOS DEL SOL (Protuberancias y Plasma)
+   ========================================= */
+
+/* 1. Hacemos que la esfera entera del Sol emita un pulso constante */
+.planet-sphere.sun {
+  animation: solarPulse 4s infinite alternate ease-in-out;
+}
+
+/* 2. Capas de plasma (Blobs animados que simulan erupciones) */
+.planet-sphere.sun::before,
+.planet-sphere.sun::after {
+  content: '';
+  position: absolute;
+  /* Hacemos que sobresalgan del borde del Sol */
+  top: -3%;
+  left: -3%;
+  right: -3%;
+  bottom: -3%;
+
+  /* Forma orgánica deformada (Blob) */
+  border-radius: 45% 55% 40% 60% / 55% 45% 60% 40%;
+  background: radial-gradient(circle, rgba(255, 140, 0, 0.8) 0%, rgba(255, 50, 0, 0.6) 60%, transparent 100%);
+
+  z-index: 0;
+  /* Lo ponemos justo detrás de la textura fotorrealista */
+  filter: blur(15px);
+  /* Desenfoque para que parezca luz y gas, no un objeto sólido */
+  animation: solarFlares 15s linear infinite;
+  pointer-events: none;
+}
+
+/* 3. Segunda capa de plasma más grande, girando al revés para crear caos visual */
+.planet-sphere.sun::after {
+  top: -6%;
+  left: -6%;
+  right: -6%;
+  bottom: -6%;
+  background: radial-gradient(circle, rgba(255, 200, 0, 0.5) 0%, rgba(255, 0, 0, 0.3) 60%, transparent 100%);
+  border-radius: 50% 50% 30% 70% / 60% 30% 70% 40%;
+  filter: blur(25px);
+  animation: solarFlares 20s linear infinite reverse;
+}
+
+/* KEYFRAMES: El pulso general de luz */
+@keyframes solarPulse {
+  0% {
+    box-shadow: 0 0 80px rgba(255, 140, 0, 0.6), 0 0 150px rgba(255, 50, 0, 0.4);
+  }
+
+  100% {
+    box-shadow: 0 0 120px rgba(255, 200, 0, 0.8), 0 0 250px rgba(255, 100, 0, 0.6);
+  }
+}
+
+/* KEYFRAMES: La deformación y rotación de las protuberancias */
+@keyframes solarFlares {
+  0% {
+    transform: rotate(0deg) scale(1);
+    border-radius: 45% 55% 40% 60% / 55% 45% 60% 40%;
+  }
+
+  50% {
+    transform: rotate(180deg) scale(1.05);
+    /* Se expande ligeramente */
+    border-radius: 60% 40% 55% 45% / 40% 60% 45% 55%;
+    /* Cambia su forma */
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+    border-radius: 45% 55% 40% 60% / 55% 45% 60% 40%;
+  }
+}
+
+/* =========================================
+   7. DISEÑO RESPONSIVO (MÓVILES Y TABLETS)
+   ========================================= */
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+
+  .top-nav {
+    display: none;
+  }
+
+  /* Modificamos la barra lateral para que esté arriba y sea horizontal */
+  .sidebar {
+    width: 100%;
+    padding: 1.5rem 1rem 0.5rem 1rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .sidebar ul {
+    flex-direction: row;
+    overflow-x: auto;
+    /* Permite hacer scroll lateral con el dedo */
+    padding-bottom: 1rem;
+    /* Ocultar barra de scroll en navegadores webkit */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .sidebar ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar button {
+    flex-direction: column;
+    /* Icono arriba, texto abajo */
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    /* Evita que los nombres se corten */
+  }
+
+  .planet-display {
+    padding: 2rem 1rem;
+  }
+
+  /* Reducimos los tamaños de las fuentes grandes */
+  .bottom-info h1 {
+    font-size: 3.5rem;
+    letter-spacing: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .bottom-info .description {
+    font-size: 0.75rem;
+    padding: 0 1rem;
+  }
+
+  /* Achicamos la esfera principal y su posición para que se vea el arco correctamente */
+  .planet-sphere {
+    width: calc(var(--planet-size, 1000px) * 0.75);
+    height: calc(var(--planet-size, 1000px) * 0.75);
+  }
+
+  .planet-container {
+    bottom: -25%;
+    /* Ajustamos la altura de la curva en móviles */
+  }
+
+  /* Si hay anillos, también los hacemos más pequeños */
+  .planet-ring {
+    width: calc(var(--ring-size, 1350px) * 0.75);
+    height: calc(var(--ring-size, 1350px) * 0.75);
+    border-width: 25px;
+  }
+}
